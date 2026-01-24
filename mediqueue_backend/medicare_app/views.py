@@ -52,7 +52,7 @@ class Served_Patient_View(APIView):
 class Served_Patient_List_View(APIView):
     def get(self,request):
         servedobj=ServedQueue.objects.all()
-        serializer=Served_Queue_Serializer(servedobj)
+        serializer=Served_Queue_Serializer(servedobj,many=True)
         return Response(serializer.data)
 
 class Create_Bill_View(APIView):
