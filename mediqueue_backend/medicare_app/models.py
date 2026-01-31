@@ -13,7 +13,6 @@ class ServingQueue(models.Model):
     patient=models.ForeignKey(Patient,related_name='servingqueues',on_delete=models.CASCADE)
     score=models.IntegerField(null=False,blank=False)
     join_time=models.DateTimeField(auto_now_add=True,null=False,blank=False)
-    position=models.IntegerField(null=False,blank=False)
     status_choices=[('Waiting','waiting'),('Serving','serving'),('Served','served'),('Left','left'),('Cancelled','cancelled'),('Timeout','timeout')]
     current_status=models.CharField(max_length=15,choices=status_choices,null=False,blank=False,default='Waiting')
 

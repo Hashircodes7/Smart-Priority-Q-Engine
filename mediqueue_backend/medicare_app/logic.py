@@ -32,26 +32,10 @@ def calculate_priority_score(patient):
 def add_patient_to_queue(newpatient):
     new_score=calculate_priority_score(newpatient) 
 
-    current_queue=ServingQueue.objects.filter(current_status='Waiting').order_by('-score','join_time')
- 
-
-    new_position=1
-     
-    for entry in current_queue:
-        if new_score>=entry.score:
-            break
-        new_position+=1
-    
-    for entry in current_queue:
-        if entry.position>=new_position:
-            entry.position+=1
-            entry.save()
-
-
-    ServingQueue.objects.create(
+      
+    return ServingQueue.objects.create(
         patient=newpatient,
-        score=new_score,
-        position=new_position,
+        score=new_score,    
         current_status='Waiting'
     )
     
@@ -61,24 +45,14 @@ def remove_patient_from_queue(queue_entry,reason):
 
     if not isinstance(queue_entry, ServingQueue):
         raise ValueError("Expected a single ServingQueue instance, not a QuerySet")
-    if reason in ['Left' , 'Cancelled' , 'Timeout','Served']:
-        removed_pos=queue_entry.position
-        queue_entry.delete()
-        
-        all_patients = ServingQueue.objects.all().order_by('position')  # get everything
     
-        for patient in all_patients:
-            if patient.current_status == 'Waiting' and patient.position > removed_pos:
-                patient.position -= 1
-                patient.save()
-
-
-    elif reason in ['Serving']:
-        queue_entry.current_status='Serving'
-        queue_entry.save()
-    else:
-        raise ValueError (f"Unknown {reason}")
-        
+    valid_reasons = {'Left', 'Cancelled', 'Timeout', 'Served', 'Serving'}
+    if reason not in valid_reasons:
+        raise ValueError(f"Invalid reason: {reason}")
+    if reason in valid_reasons:
+        queue_entry.current_status=reason
+        queue_entry.save(update_fields=['current_status'])
+               
     
 def served_patient(queue_entry):
     served = ServedQueue.objects.create(

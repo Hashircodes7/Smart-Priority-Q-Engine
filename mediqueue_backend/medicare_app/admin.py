@@ -8,8 +8,8 @@ class Patient_Register(admin.ModelAdmin):
 
 @admin.register(ServingQueue)
 class Serving_Queue_Register(admin.ModelAdmin):
-    list_display=['id','score','join_time','position','current_status']
-    search_fields=['patient__name','score','join_time','position']
+    list_display=['id','score','join_time','current_status']
+    search_fields=['patient__name','score','join_time']
 
 
 @admin.register(ServedQueue)

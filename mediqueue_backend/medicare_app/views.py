@@ -17,13 +17,14 @@ class Add_Patient_View(APIView):
 
 class Waiting_Queue_View(APIView):
     def get(self,request):
-        queue=ServingQueue.objects.filter(current_status='Waiting').order_by('position')
+        queue=ServingQueue.objects.filter(current_status='Waiting').order_by('-score','join_time')
         serializer=Serving_Queue_Serializer(queue,many=True)
         return Response(serializer.data,status=status.HTTP_200_OK)
     
 class Remove_From_Queue_View(APIView):
     def post(self,request,pk):
         try:
+
             queue_entry=ServingQueue.objects.get(pk=pk)
         except ServingQueue.DoesNotExist:
             return Response({"error":"Queue does not exist"},status=status.HTTP_404_NOT_FOUND)
